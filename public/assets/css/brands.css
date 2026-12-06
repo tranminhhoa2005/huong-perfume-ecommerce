@@ -1,0 +1,65 @@
+/* ===== Thương hiệu Hương ===== */
+.brands-page { --b-rose:var(--hu-rose,#C86F91); --b-burg:var(--hu-burgundy,#61283F); --b-gold:var(--hu-gold,#C7A56A); --b-ink:var(--hu-ink,#282127); --b-muted:var(--hu-muted,#827780); --b-line:var(--hu-line,#EDE2E6); --b-blush:var(--hu-blush,#F9E8EE); }
+.brands-hero { text-align:center; max-width:740px; margin:12px auto 34px; }
+.brands-hero .eyebrow { color:var(--b-gold); letter-spacing:.28em; font-size:.75rem; font-weight:600; margin-bottom:10px; }
+.brands-hero h1 { font-family:"Playfair Display",Georgia,serif; font-weight:600; font-size:clamp(2rem,4.5vw,3rem); color:var(--b-burg); margin-bottom:12px; }
+.brands-hero p { color:var(--b-muted); font-size:1.05rem; margin:0; }
+.brands-hero::after { content:""; display:block; width:56px; height:2px; background:var(--b-gold); margin:22px auto 0; }
+
+.brand-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; max-width:760px; margin:0 auto 34px; }
+.brand-stat { text-align:center; background:linear-gradient(135deg,var(--b-blush),#fff); border:1px solid var(--b-line); border-radius:16px; padding:18px 10px; }
+.brand-stat strong { display:block; font-family:"Playfair Display",Georgia,serif; font-size:1.9rem; color:var(--b-burg); line-height:1.1; }
+.brand-stat span { font-size:.82rem; color:var(--b-muted); letter-spacing:.06em; text-transform:uppercase; }
+
+.brand-toolbar { display:flex; flex-wrap:wrap; gap:12px 16px; align-items:center; justify-content:space-between; margin-bottom:26px; }
+.brand-search { position:relative; flex:1 1 260px; max-width:380px; }
+.brand-search i { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--b-muted); }
+.brand-search input { width:100%; padding:11px 16px 11px 40px; border:1px solid var(--b-line); border-radius:999px; background:#fff; font-size:.95rem; }
+.brand-search input:focus { outline:none; border-color:var(--b-rose); box-shadow:0 0 0 3px rgba(200,111,145,.15); }
+.brand-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.brand-chip { border:1px solid var(--b-line); background:#fff; color:var(--b-ink); border-radius:999px; padding:7px 16px; font-size:.88rem; cursor:pointer; transition:all .2s ease; }
+.brand-chip:hover { border-color:var(--b-rose); color:var(--b-rose); }
+.brand-chip.is-active { background:var(--b-burg); border-color:var(--b-burg); color:#fff; }
+
+.brand-list { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+.brand-card-wrap[hidden] { display:none; }
+.brand-card { height:100%; background:#fff; border:1px solid var(--b-line); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; text-decoration:none; color:inherit; transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
+.brand-card:hover { transform:translateY(-5px); box-shadow:0 22px 52px rgba(97,40,63,.15); border-color:var(--b-pink,#E9A7BC); }
+.brand-logo-box { aspect-ratio:2/1; display:flex; align-items:center; justify-content:center; padding:18px 30px; background:linear-gradient(135deg,#fff,var(--b-blush)); border-bottom:1px solid var(--b-line); }
+.brand-logo-box img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; transition:transform .5s ease; }
+.brand-card:hover .brand-logo-box img { transform:scale(1.06); }
+.brand-monogram { font-family:"Playfair Display",Georgia,serif; font-size:2.2rem; color:var(--b-burg); letter-spacing:.12em; text-align:center; }
+.brand-card-body { padding:20px 22px 24px; display:flex; flex-direction:column; gap:8px; flex:1; }
+.brand-card-body h2 { font-family:"Playfair Display",Georgia,serif; font-size:1.3rem; margin:0; color:var(--b-ink); }
+.brand-meta { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.82rem; color:var(--b-muted); }
+.brand-country { background:var(--b-blush); color:var(--b-burg); border-radius:999px; padding:3px 11px; font-weight:600; }
+.brand-desc { color:#5d535a; font-size:.93rem; line-height:1.65; margin:0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.brand-cta { margin-top:auto; padding-top:8px; color:var(--b-rose); font-weight:600; font-size:.92rem; }
+.brand-card:hover .brand-cta { color:var(--b-burg); }
+.brand-empty { text-align:center; color:var(--b-muted); padding:40px 0; }
+
+.brand-band { margin-top:56px; text-align:center; padding:38px 24px; border-radius:20px; background:linear-gradient(135deg,var(--b-blush),#fff); border:1px solid var(--b-line); }
+.brand-band h2 { font-family:"Playfair Display",Georgia,serif; color:var(--b-burg); font-size:1.5rem; margin-bottom:8px; }
+.brand-band p { color:var(--b-muted); margin-bottom:18px; }
+.brand-promises { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:48px; }
+.brand-promise { text-align:center; padding:6px 14px; }
+.brand-promise i { font-size:1.6rem; color:var(--b-rose); }
+.brand-promise h3 { font-size:1rem; margin:10px 0 4px; color:var(--b-ink); }
+.brand-promise p { font-size:.9rem; color:var(--b-muted); margin:0; }
+
+/* Trang chi tiết một thương hiệu */
+.brand-detail-hero { display:grid; grid-template-columns:320px 1fr; gap:34px; align-items:center; background:linear-gradient(135deg,var(--b-blush),#fff); border:1px solid var(--b-line); border-radius:22px; padding:30px 34px; margin-bottom:44px; }
+.brand-detail-hero .brand-logo-box { border:1px solid var(--b-line); border-radius:16px; background:#fff; }
+.brand-detail-hero h1 { font-family:"Playfair Display",Georgia,serif; color:var(--b-burg); font-size:clamp(1.8rem,3.6vw,2.5rem); margin:6px 0 10px; }
+.brand-detail-hero p { color:#5d535a; line-height:1.75; margin:0 0 16px; }
+.brand-detail-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.brand-section-title { display:flex; justify-content:space-between; align-items:baseline; margin:0 0 20px; }
+.brand-section-title h2 { font-family:"Playfair Display",Georgia,serif; color:var(--b-burg); font-size:1.6rem; margin:0; }
+.brand-others { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:10px; }
+.brand-others a { background:#fff; border:1px solid var(--b-line); border-radius:14px; padding:10px; display:flex; align-items:center; justify-content:center; aspect-ratio:2/1; transition:all .25s ease; }
+.brand-others a:hover { border-color:var(--b-rose); transform:translateY(-3px); box-shadow:0 12px 28px rgba(97,40,63,.12); }
+.brand-others img { max-width:100%; max-height:100%; object-fit:contain; }
+
+@media (max-width:991.98px) { .brand-list { grid-template-columns:repeat(2,1fr); } .brand-detail-hero { grid-template-columns:1fr; padding:24px; } .brand-others { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:575.98px) { .brand-list { grid-template-columns:1fr; } .brand-stats, .brand-promises { grid-template-columns:1fr; } .brand-toolbar { flex-direction:column; align-items:stretch; } .brand-search { max-width:none; } .brand-others { grid-template-columns:repeat(2,1fr); } }
+@media (prefers-reduced-motion:reduce) { .brand-card, .brand-logo-box img, .brand-chip, .brand-others a { transition:none; } .brand-card:hover, .brand-others a:hover { transform:none; } .brand-card:hover .brand-logo-box img { transform:none; } }

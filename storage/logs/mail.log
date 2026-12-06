@@ -1,0 +1,10 @@
+[2026-11-11T16:14:43+07:00] [customer-order-mail] SMTP Error: Could not authenticate.
+[2026-11-11T16:14:43+07:00] [admin-order-mail] Chưa cấu hình MAIL_ADMIN_ADDRESS để gửi thông báo quản trị.
+[2026-11-11T16:19:21+07:00] [customer-order-mail] SMTP Error: Could not authenticate.
+[2026-11-11T16:19:21+07:00] [admin-order-mail] Chưa cấu hình MAIL_ADMIN_ADDRESS để gửi thông báo quản trị.
+[2026-11-11T16:21:05+07:00] [customer-order-mail] SMTP Error: Could not authenticate.
+[2026-11-11T16:21:05+07:00] [admin-order-mail] Chưa cấu hình MAIL_ADMIN_ADDRESS để gửi thông báo quản trị.
+[2026-11-11T17:01:48+07:00] [customer-order-mail] SMTP Error: Could not authenticate.
+[2026-11-11T17:01:48+07:00] [admin-order-mail] Chưa cấu hình MAIL_ADMIN_ADDRESS để gửi thông báo quản trị.
+[2026-11-16T16:37:16+07:00] [customer-order-mail] SMTP Error: Could not authenticate.
+[2026-11-16T16:37:16+07:00] [admin-order-mail] Chưa cấu hình MAIL_ADMIN_ADDRESS để gửi thông báo quản trị.
