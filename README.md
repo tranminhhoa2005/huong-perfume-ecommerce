@@ -1,5 +1,5 @@
 # Hương - Website thương mại điện tử nước hoa
-
+# Link Demo: https://huongstore.infinityfree.me
 Bộ khung **Giai đoạn 1**: cấu trúc thư mục, core MVC, router, cấu hình PDO, `.htaccess`, schema MySQL và dữ liệu mẫu ban đầu. Các chức năng khách hàng/admin sẽ được triển khai theo từng giai đoạn tiếp theo, không giả vờ rằng một bộ khung là sàn TMĐT hoàn chỉnh.
 
 ## Yêu cầu
