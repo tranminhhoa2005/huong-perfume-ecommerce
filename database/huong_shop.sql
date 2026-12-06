@@ -1,0 +1,177 @@
+CREATE DATABASE IF NOT EXISTS huong_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE huong_shop;
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS=0;
+DROP TABLE IF EXISTS stock_movements, shipping_rates, newsletter_subscribers, banners, posts, wishlists, reviews, coupons, payments, order_items, orders, cart_items, carts, product_notes, product_images, product_variants, products, fragrance_notes, categories, brands, addresses, users;
+SET FOREIGN_KEY_CHECKS=1;
+
+CREATE TABLE users (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(150) NOT NULL, email VARCHAR(190) NOT NULL UNIQUE,
+ phone VARCHAR(30) NULL, password VARCHAR(255) NOT NULL, role ENUM('customer','admin','staff') NOT NULL DEFAULT 'customer',
+ status ENUM('active','inactive','banned') NOT NULL DEFAULT 'active', email_verified_at TIMESTAMP NULL,
+ remember_token VARCHAR(100) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX idx_users_status(status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE addresses (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NOT NULL, recipient_name VARCHAR(150) NOT NULL,
+ phone VARCHAR(30) NOT NULL, province VARCHAR(100) NOT NULL, district VARCHAR(100) NOT NULL, ward VARCHAR(100) NOT NULL,
+ address_line VARCHAR(255) NOT NULL, is_default TINYINT(1) NOT NULL DEFAULT 0,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_addresses_user(user_id), CONSTRAINT fk_addresses_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE brands (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(150) NOT NULL, slug VARCHAR(180) NOT NULL UNIQUE,
+ country VARCHAR(100) NULL, description TEXT NULL, logo VARCHAR(255) NULL, status ENUM('active','inactive') DEFAULT 'active',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_brands_status(status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE categories (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, parent_id BIGINT UNSIGNED NULL, name VARCHAR(150) NOT NULL, slug VARCHAR(180) NOT NULL UNIQUE,
+ description TEXT NULL, image VARCHAR(255) NULL, status ENUM('active','inactive') DEFAULT 'active', sort_order INT NOT NULL DEFAULT 0,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_categories_status(status), CONSTRAINT fk_categories_parent FOREIGN KEY(parent_id) REFERENCES categories(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE fragrance_notes (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL UNIQUE, slug VARCHAR(140) NOT NULL UNIQUE,
+ family VARCHAR(100) NULL, description TEXT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE products (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, brand_id BIGINT UNSIGNED NOT NULL, category_id BIGINT UNSIGNED NOT NULL,
+ name VARCHAR(200) NOT NULL, slug VARCHAR(220) NOT NULL UNIQUE, sku VARCHAR(80) NOT NULL UNIQUE,
+ gender ENUM('men','women','unisex') NOT NULL DEFAULT 'unisex',
+ concentration ENUM('parfum','edp','edt','edc','cologne','mist') NOT NULL DEFAULT 'edp',
+ origin VARCHAR(100) NULL, description TEXT NULL, top_notes TEXT NULL, heart_notes TEXT NULL, base_notes TEXT NULL,
+ longevity VARCHAR(100) NULL, sillage VARCHAR(100) NULL, season VARCHAR(150) NULL, occasion VARCHAR(150) NULL,
+ status ENUM('draft','active','inactive','out_of_stock') NOT NULL DEFAULT 'draft',
+ is_featured TINYINT(1) NOT NULL DEFAULT 0, meta_title VARCHAR(255) NULL, meta_description VARCHAR(500) NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_products_status(status), INDEX idx_products_gender(gender), INDEX idx_products_concentration(concentration),
+ INDEX idx_products_brand(brand_id), INDEX idx_products_category(category_id), FULLTEXT KEY ft_products_search(name,description),
+ CONSTRAINT fk_products_brand FOREIGN KEY(brand_id) REFERENCES brands(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+ CONSTRAINT fk_products_category FOREIGN KEY(category_id) REFERENCES categories(id) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE product_variants (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, product_id BIGINT UNSIGNED NOT NULL, sku VARCHAR(100) NOT NULL UNIQUE,
+ size_ml DECIMAL(7,2) NOT NULL, price DECIMAL(12,2) NOT NULL, compare_price DECIMAL(12,2) NULL,
+ stock_quantity INT UNSIGNED NOT NULL DEFAULT 0, weight_gram INT UNSIGNED NOT NULL DEFAULT 100,
+ status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_variants_product(product_id), INDEX idx_variants_status(status),
+ CONSTRAINT fk_variants_product FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE product_images (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, product_id BIGINT UNSIGNED NOT NULL, image_path VARCHAR(255) NOT NULL,
+ alt_text VARCHAR(255) NULL, sort_order INT NOT NULL DEFAULT 0, is_primary TINYINT(1) NOT NULL DEFAULT 0,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_images_product(product_id), CONSTRAINT fk_images_product FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE product_notes (
+ product_id BIGINT UNSIGNED NOT NULL, note_id BIGINT UNSIGNED NOT NULL, note_stage ENUM('top','heart','base') NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(product_id,note_id,note_stage),
+ CONSTRAINT fk_productnotes_product FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE,
+ CONSTRAINT fk_productnotes_note FOREIGN KEY(note_id) REFERENCES fragrance_notes(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE carts (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NULL, session_id VARCHAR(128) NULL UNIQUE,
+ status ENUM('active','converted','abandoned') NOT NULL DEFAULT 'active', expires_at TIMESTAMP NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_carts_user(user_id), CONSTRAINT fk_carts_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE cart_items (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, cart_id BIGINT UNSIGNED NOT NULL, variant_id BIGINT UNSIGNED NOT NULL,
+ quantity INT UNSIGNED NOT NULL DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, UNIQUE KEY uq_cart_variant(cart_id,variant_id),
+ CONSTRAINT fk_cartitems_cart FOREIGN KEY(cart_id) REFERENCES carts(id) ON DELETE CASCADE ON UPDATE CASCADE,
+ CONSTRAINT fk_cartitems_variant FOREIGN KEY(variant_id) REFERENCES product_variants(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE coupons (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, code VARCHAR(60) NOT NULL UNIQUE, description VARCHAR(255) NULL,
+ discount_type ENUM('percent','fixed') NOT NULL, discount_value DECIMAL(12,2) NOT NULL,
+ min_order_value DECIMAL(12,2) NOT NULL DEFAULT 0, max_discount DECIMAL(12,2) NULL,
+ usage_limit INT UNSIGNED NULL, used_count INT UNSIGNED NOT NULL DEFAULT 0,
+ starts_at DATETIME NULL, expires_at DATETIME NULL, status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_coupons_status(status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE orders (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, order_code VARCHAR(40) NOT NULL UNIQUE, user_id BIGINT UNSIGNED NULL,
+ address_id BIGINT UNSIGNED NULL, coupon_id BIGINT UNSIGNED NULL, customer_name VARCHAR(150) NOT NULL,
+ customer_email VARCHAR(190) NOT NULL, customer_phone VARCHAR(30) NOT NULL, shipping_address TEXT NOT NULL,
+ subtotal DECIMAL(12,2) NOT NULL DEFAULT 0, discount_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+ shipping_fee DECIMAL(12,2) NOT NULL DEFAULT 0, total_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+ status ENUM('pending','confirmed','processing','shipping','completed','cancelled','refunded') NOT NULL DEFAULT 'pending',
+ payment_status ENUM('unpaid','paid','failed','refunded') NOT NULL DEFAULT 'unpaid',
+ note TEXT NULL, placed_at TIMESTAMP NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_orders_status(status), INDEX idx_orders_payment(payment_status), INDEX idx_orders_email(customer_email),
+ INDEX idx_orders_user(user_id), CONSTRAINT fk_orders_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+ CONSTRAINT fk_orders_address FOREIGN KEY(address_id) REFERENCES addresses(id) ON DELETE SET NULL ON UPDATE CASCADE,
+ CONSTRAINT fk_orders_coupon FOREIGN KEY(coupon_id) REFERENCES coupons(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE order_items (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, order_id BIGINT UNSIGNED NOT NULL, variant_id BIGINT UNSIGNED NULL,
+ product_name VARCHAR(200) NOT NULL, variant_sku VARCHAR(100) NULL, size_ml DECIMAL(7,2) NULL,
+ unit_price DECIMAL(12,2) NOT NULL, quantity INT UNSIGNED NOT NULL, line_total DECIMAL(12,2) NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_orderitems_order(order_id), CONSTRAINT fk_orderitems_order FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE,
+ CONSTRAINT fk_orderitems_variant FOREIGN KEY(variant_id) REFERENCES product_variants(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE payments (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, order_id BIGINT UNSIGNED NOT NULL, provider ENUM('cod','vnpay','bank_transfer','other') NOT NULL,
+ transaction_code VARCHAR(150) NULL UNIQUE, amount DECIMAL(12,2) NOT NULL, status ENUM('pending','success','failed','refunded') NOT NULL DEFAULT 'pending',
+ payload JSON NULL, paid_at DATETIME NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX idx_payments_status(status),
+ CONSTRAINT fk_payments_order FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE reviews (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, product_id BIGINT UNSIGNED NOT NULL, user_id BIGINT UNSIGNED NULL,
+ order_id BIGINT UNSIGNED NULL, rating TINYINT UNSIGNED NOT NULL, title VARCHAR(180) NULL, content TEXT NULL,
+ status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX idx_reviews_product_status(product_id,status),
+ CONSTRAINT fk_reviews_product FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE,
+ CONSTRAINT fk_reviews_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+ CONSTRAINT fk_reviews_order FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE wishlists (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_wishlist(user_id,product_id), CONSTRAINT fk_wishlists_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
+ CONSTRAINT fk_wishlists_product FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE posts (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, title VARCHAR(220) NOT NULL, slug VARCHAR(240) NOT NULL UNIQUE,
+ excerpt VARCHAR(500) NULL, content LONGTEXT NULL, cover_image VARCHAR(255) NULL, author_id BIGINT UNSIGNED NULL,
+ status ENUM('draft','published','archived') NOT NULL DEFAULT 'draft', published_at DATETIME NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_posts_status_published(status,published_at), CONSTRAINT fk_posts_author FOREIGN KEY(author_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE banners (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, title VARCHAR(180) NOT NULL, subtitle VARCHAR(255) NULL,
+ image_path VARCHAR(255) NOT NULL, link_url VARCHAR(255) NULL, position VARCHAR(80) NOT NULL DEFAULT 'home',
+ sort_order INT NOT NULL DEFAULT 0, starts_at DATETIME NULL, ends_at DATETIME NULL,
+ status ENUM('active','inactive') NOT NULL DEFAULT 'active', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX idx_banners_position(position,status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE stock_movements (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, variant_id BIGINT UNSIGNED NOT NULL, user_id BIGINT UNSIGNED NULL,
+ movement_type ENUM('import','sale','return','adjustment') NOT NULL, quantity INT NOT NULL, reference_type VARCHAR(80) NULL,
+ reference_id BIGINT UNSIGNED NULL, note VARCHAR(255) NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX idx_stock_variant_date(variant_id,created_at),
+ CONSTRAINT fk_stock_variant FOREIGN KEY(variant_id) REFERENCES product_variants(id) ON DELETE CASCADE ON UPDATE CASCADE,
+ CONSTRAINT fk_stock_user FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE shipping_rates (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(120) NOT NULL, province VARCHAR(100) NULL,
+ min_weight_gram INT UNSIGNED NOT NULL DEFAULT 0, max_weight_gram INT UNSIGNED NULL, fee DECIMAL(12,2) NOT NULL,
+ estimated_days VARCHAR(80) NULL, status ENUM('active','inactive') NOT NULL DEFAULT 'active',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ INDEX idx_shipping_status(status), INDEX idx_shipping_province(province)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE newsletter_subscribers (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, email VARCHAR(190) NOT NULL UNIQUE,
+ status ENUM('subscribed','unsubscribed') NOT NULL DEFAULT 'subscribed', subscribed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ unsubscribed_at TIMESTAMP NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, INDEX idx_newsletter_status(status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -1,0 +1,1 @@
+<section class="container py-5 text-center"><p class="eyebrow">404</p><h1 class="display-5"><?= e($title??'Không tìm thấy trang') ?></h1><p class="text-muted">Nội dung không tồn tại hoặc bạn không có quyền truy cập đường dẫn này.</p><a class="btn btn-dark" href="<?= e(url('')) ?>">Về trang chủ</a></section>

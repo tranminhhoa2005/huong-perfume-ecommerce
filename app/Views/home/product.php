@@ -1,0 +1,1 @@
+<section class="page-heading"><p class="eyebrow">FRAGRANCE DETAILS</p><h1><?= e(str_replace('-', ' ', ucfirst($slug))) ?></h1><p>Trang chi tiết sản phẩm mẫu. Dữ liệu động sẽ được nối ở giai đoạn tiếp theo.</p><a class="button" href="<?= e(url('san-pham')) ?>">← Trở lại bộ sưu tập</a></section>
