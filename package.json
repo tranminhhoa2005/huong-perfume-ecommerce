@@ -1,0 +1,9 @@
+{
+  "name": "huong-store-assets",
+  "private": true,
+  "scripts": {
+    "build": "esbuild public/assets/css/style.css --minify --outfile=public/assets/css/style.min.css && esbuild public/assets/js/app.js --minify --outfile=public/assets/js/app.min.js",
+    "clean": "node -e \"require('fs').rmSync('public/assets/css/style.min.css',{force:true});require('fs').rmSync('public/assets/js/app.min.js',{force:true})\""
+  },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
